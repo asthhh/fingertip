@@ -1,0 +1,56 @@
+{
+ "made": "node eval/touch.mjs",
+ "unit": "mm from the place the words lead to, to the nearest large dot",
+ "rows": [
+  {
+   "kind": "quadratic",
+   "sheets": 500,
+   "refused": 0,
+   "questions": 1000,
+   "valueRight": 1000,
+   "offMedian": 1.6,
+   "off95": 3.4,
+   "offMax": 4.7
+  },
+  {
+   "kind": "cubic",
+   "sheets": 500,
+   "refused": 0,
+   "questions": 1000,
+   "valueRight": 1000,
+   "offMedian": 1.7,
+   "off95": 4,
+   "offMax": 5.5
+  },
+  {
+   "kind": "wave",
+   "sheets": 500,
+   "refused": 0,
+   "questions": 1000,
+   "valueRight": 1000,
+   "offMedian": 1.3,
+   "off95": 2.5,
+   "offMax": 3.5
+  },
+  {
+   "kind": "line of days",
+   "sheets": 500,
+   "refused": 0,
+   "questions": 1000,
+   "valueRight": 1000,
+   "offMedian": 1.2,
+   "off95": 1.8,
+   "offMax": 2.4
+  },
+  {
+   "kind": "bars",
+   "sheets": 500,
+   "refused": 0,
+   "questions": 1000,
+   "valueRight": 1000,
+   "offMedian": 1.5,
+   "off95": 2.5,
+   "offMax": 2.8
+  }
+ ]
+}

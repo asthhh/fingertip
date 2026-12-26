@@ -26,6 +26,15 @@ Without an AI key the page still draws formulas, lists, shapes and weather, give
 
 `npm test` needs Node 22 and no packages. To run the site: any web server that sends `Access-Control-Allow-Origin: *`.
 
+## Do the words lead to the right place?
+
+The guide answers "where is the highest point?" in centimetres. `node eval/touch.mjs` checks those sentences on 2,500 random sheets (quadratics, cubics, waves, lines of days, bars). It asks for the highest and the lowest place, reads the sentence back, and compares it with a separate calculation and with the printed dots.
+
+- The value was right in all 5,000 answers.
+- The place the words lead to was at most 5.5 mm from a heavy dot. The middle value was 1.2 to 1.7 mm, depending on the kind of sheet. The words are rounded to half a centimetre.
+
+This checks the code that measures. It does not check the language model, and no blind reader has tested a sheet yet.
+
 ## Limits
 
 - No blind reader has tested a finished sheet yet. Dot spacing follows published guidance and is tested by computer.

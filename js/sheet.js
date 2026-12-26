@@ -87,8 +87,8 @@ export class Sheet {
   find(what, x) {
     const q = String(what || '').toLowerCase().trim(), M = this.marks, val = m => this.spec.type === 'shape' ? -m.y : m.Y, nice = (m, w) => ({ ok: true, name: m.name, ...this.#place(m, `${w}. `, true) }), cap = t => t[0].toUpperCase() + t.slice(1);
     const tie = m => { const t = M.filter(o => o !== m && Math.abs(val(o) - val(m)) < 1e-9).map(o => o.name); return t.length ? `, level with ${t.slice(0, 3).join(' and ')}` : ''; };
-    if (/high|top|max|peak|most|biggest|largest/.test(q)) { const m = M.reduce((a, b) => val(b) > val(a) + 1e-9 ? b : a); return nice(m, `The highest place is ${m.name}${tie(m)}`); }
-    if (/low|bottom|min|least|smallest|valley/.test(q)) { const m = M.reduce((a, b) => val(b) < val(a) - 1e-9 ? b : a); return nice(m, `The lowest place is ${m.name}${tie(m)}`); }
+    if (/\b(high(est)?|top|max(imum)?|peak|most|biggest|largest)\b/.test(q)) { const m = M.reduce((a, b) => val(b) > val(a) + 1e-9 ? b : a); return nice(m, `The highest place is ${m.name}${tie(m)}`); }
+    if (/\b(low(est)?|bottom|min(imum)?|least|smallest|valley)\b/.test(q)) { const m = M.reduce((a, b) => val(b) < val(a) - 1e-9 ? b : a); return nice(m, `The lowest place is ${m.name}${tie(m)}`); }
     if (/zero|cross/.test(q) && x === undefined && this.spec.type === 'function') { const z = M.filter(m => m.kind === 'zero'); return z.length ? { ok: true, name: 'crosses zero', text: `It crosses zero ${z.length === 1 ? 'once' : z.length + ' times'}: ${z.map(m => `x is ${n(m.X)}, ${this.from(m.x, m.y)}`).join('; ')}, from ${this.originName}.`, at: [z[0].x, z[0].y] } : { ok: true, name: 'crosses zero', text: 'It never crosses zero on this sheet.', at: null }; }
     if (this.spec.type === 'function' && (x !== undefined || /-?\d/.test(q))) {
       const X = x !== undefined ? Number(x) : Number(q.replace(/minus\s*/, '-').match(/-?\d+(?:\.\d+)?/)[0]), { L } = this; if (!(X >= L.X[0] && X <= L.X[1])) return { ok: false, reason: `This sheet shows x from ${n(L.X[0])} to ${n(L.X[1])}.` };

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fingertip: ask for a graph and read it with your hands</title>
+<meta name="description" content="Agents that turn a question, a formula or another site's numbers into a page a blind person can feel, and guide the fingers across it by voice.">
+<link rel="icon" href="favicon.svg"><link rel="agent-manifest" href="agent-manifest.json">
+<link rel="stylesheet" href="css/assistant.css"><link rel="stylesheet" href="css/page.css">
+<script type="module" src="js/page.js"></script><script type="module" src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#ask">Skip to the question</a>
+<header><h1>Fingertip</h1><p>Ask for a graph. Print it, prick it with a pin, and read it with your hands while the guide talks you across it.</p></header>
+<main>
+<div class="top">
+  <section class="asking" aria-labelledby="askLabel">
+    <form id="askForm"><label id="askLabel" for="ask">What do you want to feel?</label>
+      <textarea id="ask" rows="3" spellcheck="false" placeholder="temperature in Astana" aria-describedby="error"></textarea>
+      <div class="row"><button class="main">Make the sheet</button><button type="button" id="mic" aria-pressed="false">Speak</button></div>
+      <p id="error" role="status"></p></form>
+    <h2 class="small">Or start with one of these</h2>
+    <div class="examples"><button type="button" data-weather="Astana">This week's temperature in Astana</button><button type="button" data-example="parabola">A parabola</button><button type="button" data-example="wave">A sine wave</button><button type="button" data-example="triangle">A triangle and its height</button><button type="button" data-example="planets">Gravity on five worlds</button></div>
+  </section>
+  <section id="stage" aria-labelledby="caption">
+    <h2 id="caption" tabindex="-1"></h2><div id="front"></div><p id="facts"></p>
+    <div class="row"><button type="button" id="print" class="main">Print the back</button><button type="button" id="hum">Hear its shape</button></div>
+  </section>
+</div>
+<section id="guide" aria-labelledby="guideTitle">
+  <div class="lead"><h2 id="guideTitle">Hands on the paper</h2><p id="count"></p></div>
+  <p id="say" aria-live="off"></p>
+  <div class="row big"><button type="button" id="back">Back</button><button type="button" id="again">Repeat</button><button type="button" id="next" class="main">Start the tour</button><button type="button" id="talk" aria-pressed="false">Talk to the guide</button></div>
+  <form id="findForm"><label for="where">Ask where something is</label><div class="row"><input id="where" autocomplete="off" placeholder="where is the highest point?"><button>Find it</button></div></form>
+  <p id="heard" role="status"></p><label class="check"><input type="checkbox" id="aloud" checked> Read the guide aloud. Turn this off if you use a screen reader.</label>
+</section>
+<div class="pair">
+<section aria-labelledby="wordsTitle"><h2 id="wordsTitle">The sheet in words</h2><div id="words"></div></section>
+<section aria-labelledby="howTitle"><h2 id="howTitle">Making the paper</h2><ol><li>Print the back on thick paper, A4 landscape, at 100% size. The printed ruler must be exactly 100 mm.</li><li>Lay it on a folded towel, print side up. Push small dots with a pin and large dots with an empty ballpoint pen.</li><li>Turn it over. The dots stand up, and the braille reads left to right.</li></ol></section>
+</div>
+<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+  <h2 id="assistant-heading">Ask the guide</h2>
+  <p>Ask in your own words, in any language: "Draw a right triangle with sides 3, 4 and 5", "Why does it dip there?", or "What will next week feel like in Almaty?" The guide makes the sheet above and explains it.</p>
+  <p class="assistant-note">Your messages and this sheet's data go to the AI provider you choose in the settings below. A place name for weather goes to Open-Meteo. Another agent site is contacted only after you agree.</p>
+  <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+  <div id="agent-app"><div data-ns-slot="header"></div><div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div><div data-ns-slot="settings"></div></div>
+</section>
+<section id="sites" aria-labelledby="sitesTitle"><h2 id="sitesTitle">For other websites</h2>
+  <p>Add one line, and every table of numbers on your page gets a link that opens it here as a sheet to feel. Nothing is sent until a visitor follows the link.</p>
+  <pre tabindex="0"><code>&lt;script src="https://asthhh.github.io/fingertip/touch.js" defer&gt;&lt;/script&gt;</code></pre>
+  <p>Agents on other sites can call the network <code>fingertip</code> at <code>https://asthhh.github.io/fingertip/fingertip</code>. They give a title and numbers and get back a link, a description in words and the places on the sheet.</p></section>
+<section id="limits" aria-labelledby="limitsTitle"><h2 id="limitsTitle">What to know first</h2><p>Dot spacing follows published guidance for tactile graphics and is tested by computer. No blind reader has tested a finished sheet yet, so check your first one with someone who reads braille.</p><p>Distances, highest points and values come from the site's own code, not from the AI.</p></section>
+</main>
+<div id="paper" aria-hidden="true"></div>
+</body></html>

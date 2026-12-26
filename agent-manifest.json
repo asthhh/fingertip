@@ -1,0 +1,86 @@
+{
+  "brand": "Fingertip",
+  "networks": [
+    {
+      "name": "fingertip",
+      "front_man": "touch_guide",
+      "hocon": "./fingertip.network.json",
+      "description": "Ask for a graph, a shape or real weather numbers, and get a sheet a blind person can print and feel, with a guide who leads the fingers across it.",
+      "tags": [
+        "agentified-website",
+        "accessibility",
+        "education"
+      ],
+      "sample_queries": [
+        "Draw a right triangle with sides 3, 4 and 5.",
+        "What will next week's temperature in Almaty feel like?",
+        "Show me how a compound interest of 10 percent grows over 20 years.",
+        "Where is the highest point on this sheet?",
+        "Lead my finger across the sheet, one step at a time.",
+        "Can you describe a photo for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "fingertip",
+    "front_man": "touch_guide",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#26231c"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "fingertip",
+        "front_man": "touch_guide",
+        "aliases": [
+          "fingertip",
+          "touch_guide"
+        ],
+        "url": "fingertip"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "read_sheet",
+      "make_sheet",
+      "find_on_sheet",
+      "move_tour",
+      "get_daily_weather",
+      "print_sheet",
+      "make_touch_link",
+      "read_tour"
+    ]
+  }
+}

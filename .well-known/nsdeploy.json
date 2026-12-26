@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "fingertip",
+      "front_man": "touch_guide",
+      "aliases": [
+        "fingertip",
+        "touch_guide"
+      ],
+      "url": "fingertip"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

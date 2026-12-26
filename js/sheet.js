@@ -75,7 +75,7 @@ export class Sheet {
     } else {
       const { left, right, bottom, top } = L.box;
       go(`Find ${this.originName}, near the bottom left. It is ${cm(left)} centimetres from the left edge and ${cm(PAGE.h - bottom)} from the bottom edge. Keep one finger there.`, left, bottom);
-      if (spec.type === 'bars') go(`Slide right along the bottom line. Under it are the names of ${spec.data.length} bars: ${spec.data.map(d => d[0]).join(', ')}.`, right, bottom);
+      if (spec.type === 'bars') go(`Slide right along the bottom line. ${L.notes.some(q => q[0] === 'nNumbered') ? `Under it are the numbers of ${spec.data.length} bars: ${spec.data.map((d, i) => `${i + 1} is ${d[0]}`).join(', ')}` : `Under it are the names of ${spec.data.length} bars: ${spec.data.map(d => d[0]).join(', ')}`}.`, right, bottom);
       else go(`Slide right along the bottom line. The numbers under it go from ${n(L.xt[0])} to ${n(L.xt.at(-1))}${L.xt.length > 1 ? `, in steps of ${step(L.xt)}` : ''}.${spec.names ? ` 1 is ${spec.names[0]} and ${spec.names.length} is ${spec.names.at(-1)}.` : ''}`, right, bottom);
       go(`Go back to the corner and slide up. The numbers on the left go from ${n(L.yt[0])} to ${n(L.yt.at(-1))}, in steps of ${step(L.yt)}.${L.Y[0] > 0 ? ' They do not start at zero.' : ''}`, left, top);
       if (spec.type === 'function') { if (L.Y[0] < 0 && L.Y[1] > 0) go(`A row of small, spaced dots goes across the sheet where y is zero, ${cm(bottom - L.sy(0))} centimetres above the bottom line.`, right, L.sy(0)); for (const m of this.marks.slice(0, 16)) s.push(this.#place(m, `${m.name[0].toUpperCase()}${m.name.slice(1)}. ${{ start: 'The heavy dots begin here. ', high: '', low: '', zero: '', end: '' }[m.kind]}`)); }

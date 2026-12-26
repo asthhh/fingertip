@@ -11,3 +11,8 @@ test('typing works with no AI', () => { assert.equal(readTyped('x^2 - 4').kind, 
 test('a link opens the same sheet', () => { const l = SHARED[0].execute(B.args); assert.ok(l.ok); assert.deepEqual(S(fromLink(new URL(l.link).hash)).dots, B.dots); });
 test('the tour starts at the corner, visits every bar and ends', () => { const t = B.steps.map(s => s.text).join('\n'); for (const w of ['Mon', 'Tue', 'Wed']) assert.match(t, new RegExp(`^${w}\\.`, 'm')); assert.match(B.steps[1].text, /corner where the two dotted lines meet/); assert.equal(B.steps.at(-1).at, null); });
 test('the published network names only actions the page has', () => { const m = JSON.parse(fs.readFileSync(new URL('../agent-manifest.json', import.meta.url))), n = JSON.parse(fs.readFileSync(new URL('../fingertip.network.json', import.meta.url))), used = new Set(n.tools.flatMap(t => t.instructions ? t.tools : []).filter(t => t.startsWith('website_')).map(t => t.slice(8))); assert.deepEqual([...used].sort(), [...m.actions.agentTools].sort()); });
+test('bars whose names feel the same once cut are numbered, and the tour says which is which', () => {
+  const rows = v => v.map((value, i) => ({ label: `week ${i + 1}`, value })), s = makeSheet({ kind: 'bars', title: 'water', rows: rows([42, 45, 51, 63, 58, 49]) }).sheet;
+  assert.ok(s.notes.some(n => /numbered/.test(n))); assert.ok(s.steps.some(x => x.text.includes('1 is week 1, 2 is week 2'))); assert.ok(!s.notes.some(n => /cut to fit/.test(n)));
+  assert.ok(!makeSheet({ kind: 'bars', title: 'g', rows: [{ label: 'moon', value: 1.6 }, { label: 'mars', value: 3.7 }] }).sheet.notes.some(n => /numbered/.test(n)));
+});

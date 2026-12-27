@@ -4,6 +4,14 @@ Ask for a graph. Print it, prick it with a pin, and read it with your hands whil
 
 Fingertip is an open agentic website for blind students, their teachers and families. Its agents run in the visitor's browser. They turn a question, a formula, a city's weather or another site's numbers into a page of raised dots with braille labels, then lead the fingers over it: "The lowest place is bottom of a valley. From the corner: 11.5 centimetres right and 0.5 up."
 
+## Try it in one minute
+
+1. Open https://asthhh.github.io/fingertip/ and press **Feel it now, in the dark**. Sound on; on a phone, sideways.
+2. The screen goes black. Move the mouse or a finger. Each dot clicks (and buzzes on Android), and the guide leads you: "Right 4.5, up 2 centimetres".
+3. After the last place the sheet appears, with the path your finger took.
+
+The dark sheet is for trying a graph before it is made and for showing sighted people what reading one is like. Arrow keys work too. It does not replace paper.
+
 ## Why agents
 
 A chart on a screen is silent to a blind reader, and a tactile sheet cannot explain itself. A person whose hands are on the paper cannot also type. So the guide listens, answers aloud, and knows where every dot is.
@@ -16,7 +24,8 @@ A chart on a screen is silent to a blind reader, and a tactile sheet cannot expl
 | `sheet_maker` | Turns a request into one clear sheet: chooses the kind, works out corners, thins long data |
 | `js/sheet.js` | Code, not AI: places every dot, finds highest and lowest places, measures distances |
 | `bridge/` | Lets agents on any other site ask for a sheet (`make_touch_link`) and its spoken tour (`read_tour`) |
-| `touch.js` | One line for any website: each table of numbers gets a "feel this table" link |
+| `js/feel.js` | The dark sheet: dots that click and buzz, and a guide that leads from place to place |
+| `touch.js` | One line for any website: each table of numbers gets a "feel this table" link, in English, Russian or Kazakh, that follows the table when the page changes. Used live by [Fair Turn](https://asthhh.github.io/fairturn/) and [Zhylu](https://asthhh.github.io/zhylu/) |
 
 The model never measures. Every distance and value it speaks comes from `find_on_sheet`, `read_sheet` or `move_tour`.
 

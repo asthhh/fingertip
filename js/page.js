@@ -1,6 +1,7 @@
 // The page: one sheet, a way to ask for it, and a guide that talks while both hands are on the paper.
 import { makeSheet, readTyped, fromLink } from './sheet.js';
 import { mirror, PAGE } from './graph.js';
+import { Feel } from './feel.js';
 import { dailyWeather } from './weather.js';
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), f2 = v => +v.toFixed(2);
 const svg = (body, x = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PAGE.w} ${PAGE.h}" ${x}>${body}</svg>`, R = { big: .95, braille: .75, small: .5 }, ink = d => d.map(p => `<circle cx="${f2(p.x)}" cy="${f2(p.y)}" r="${R[p.t]}"/>`).join('');
@@ -32,6 +33,8 @@ export class Page {
     $('count').textContent = `${s.steps.length} steps`; $('say').textContent = 'Put the sheet in front of you, then start.'; $('back').disabled = true; $('next').disabled = false; $('next').textContent = 'Start the tour';
   }
   static ring(at) { const g = $('ring'); if (!g) return; g.setAttribute('opacity', at ? 1 : 0); if (at) g.setAttribute('transform', `translate(${f2(at[0])} ${f2(at[1])})`); }
+
+  static feel() { Page.quiet(); new Feel(Page.sheet, $('feelBox'), { draw: x => svg(relief(Page.sheet.dots) + x), voice: t => Page.tell(t), hush: Page.quiet }).open(); }
 
   // ---------- voice and sound ----------
   static tell(text, voice = true) { $('say').textContent = text; if (voice && Page.aloud && 'speechSynthesis' in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 1; speechSynthesis.speak(u); } }
@@ -69,7 +72,7 @@ export class Page {
   static start() {
     $('askForm').addEventListener('submit', e => { e.preventDefault(); Page.ask(); }); $('ask').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !$('ask').value.includes('\n')) { e.preventDefault(); Page.ask(); } });
     document.querySelectorAll('[data-example]').forEach(b => b.addEventListener('click', () => { $('error').textContent = ''; Page.make(EXAMPLES[b.dataset.example]); Page.reveal(); })); document.querySelectorAll('[data-weather]').forEach(b => b.addEventListener('click', () => Page.weather(b.dataset.weather, 'temperature_2m_max')));
-    $('print').addEventListener('click', () => Page.print()); $('hum').addEventListener('click', () => Page.hum()); $('next').addEventListener('click', () => { const r = Page.tour(Page.step < 0 ? 'start' : 'next'); $('next').textContent = 'Next'; Page.tell(r.text); }); $('back').addEventListener('click', () => Page.tell(Page.tour('back').text)); $('again').addEventListener('click', () => { $('next').textContent = 'Next'; Page.tell(Page.tour('repeat').text); });
+    $('print').addEventListener('click', () => Page.print()); $('hum').addEventListener('click', () => Page.hum()); $('feel').addEventListener('click', () => Page.feel()); $('next').addEventListener('click', () => { const r = Page.tour(Page.step < 0 ? 'start' : 'next'); $('next').textContent = 'Next'; Page.tell(r.text); }); $('back').addEventListener('click', () => Page.tell(Page.tour('back').text)); $('again').addEventListener('click', () => { $('next').textContent = 'Next'; Page.tell(Page.tour('repeat').text); });
     $('findForm').addEventListener('submit', e => { e.preventDefault(); Page.heard($('where').value); $('where').select(); });
     $('aloud').addEventListener('change', () => { Page.aloud = $('aloud').checked; $('say').setAttribute('aria-live', Page.aloud ? 'off' : 'polite'); if (!Page.aloud) Page.quiet(); }); $('talk').addEventListener('click', () => Page.listen('guide')); $('mic').addEventListener('click', () => Page.listen('ask'));
     if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) { $('talk').hidden = $('mic').hidden = true; } addEventListener('afterprint', () => { $('paper').innerHTML = ''; }); addEventListener('beforeprint', () => { if (!$('paper').innerHTML) $('paper').innerHTML = svg(Page.backPage()); });

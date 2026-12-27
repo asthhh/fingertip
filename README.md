@@ -4,6 +4,8 @@ Ask for a graph. Print it, prick it with a pin, and read it with your hands whil
 
 Fingertip is an open agentic website for blind students, their teachers and families. Its agents run in the visitor's browser. They turn a question, a formula, a city's weather or another site's numbers into a page of raised dots with braille labels, then lead the fingers over it: "The lowest place is bottom of a valley. From the corner: 11.5 centimetres right and 0.5 up."
 
+![A drawing of the three steps: print the back and push each dot with a pin, about 7 minutes a sheet, then turn it over and the graph stands up](docs/7-making.jpg)
+
 ## Try it in one minute
 
 1. Open https://asthhh.github.io/fingertip/ and press **Feel it now, in the dark**. Sound on; on a phone, sideways.

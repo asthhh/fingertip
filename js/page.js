@@ -1,5 +1,5 @@
 // The page: one sheet, a way to ask for it, and a guide that talks while both hands are on the paper.
-import { makeSheet, readTyped, fromLink } from './sheet.js';
+import { makeSheet, readTyped, fromLink, spoken } from './sheet.js';
 import { mirror, PAGE } from './graph.js';
 import { Feel } from './feel.js';
 import { dailyWeather } from './weather.js';
@@ -9,7 +9,7 @@ const relief = d => '<defs><radialGradient id="dome" cx=".3" cy=".26" r=".8"><st
 const EXAMPLES = { parabola: { kind: 'function', title: 'parabola', formula: 'x^2 - 4', xFrom: -5, xTo: 5 }, wave: { kind: 'function', title: 'sine wave', formula: 'sin(x)', xFrom: -6, xTo: 6 }, triangle: { kind: 'shape', title: 'triangle', corners: 'A, 0, 0\nB, 7, 0\nC, 2, 4\nH, 2, 0\nA-B-C-A\nC-H' }, planets: { kind: 'bars', title: 'gravity', rows: [['moon', 1.6], ['mars', 3.7], ['venus', 8.9], ['earth', 9.8], ['saturn', 10.4]].map(([label, value]) => ({ label, value })) } };
 
 export class Page {
-  static sheet = null; static version = 0; static step = -1; static aloud = true; static ear = null;
+  static sheet = null; static version = 0; static step = -1; static aloud = true; static ear = null; static corner = '';
 
   // ---------- operations: the page's own buttons and the agents call the same ones ----------
   static make(args) {
@@ -17,10 +17,12 @@ export class Page {
     Page.tell(`New sheet: ${r.sheet.spec.title || 'no title'}. ${r.sheet.dots.length} dots, about ${r.sheet.minutes} minutes with a pin.`, false); return { ok: true, version: Page.version, ...r.sheet.facts() };
   }
   static state() { return { version: Page.version, sheet: Page.sheet.facts(), tour: Page.step < 0 ? 'not started' : `step ${Page.step + 1} of ${Page.sheet.steps.length}: ${Page.sheet.steps[Page.step].text}`, howToMakeIt: ['Print the back on thick paper, A4 landscape, at 100% size. The printed ruler must be exactly 100 mm.', 'Lay it on a folded towel, print side up. Push small dots with a pin and large dots with an empty ballpoint pen.', 'Turn the sheet over and read it with your fingers.'] }; }
-  static find(place, x) { const r = Page.sheet.find(place, x); if (r.ok) Page.ring(r.at); return r.ok ? { ok: true, name: r.name, text: r.text } : r; }
+  static find(place, x) { const r = Page.sheet.find(place, x); if (!r.ok) return r; Page.ring(r.at); const text = Page.corner === Page.sheet.originName ? r.text.replace(Page.corner, 'the corner') : r.text; Page.known(r.text); return { ok: true, name: r.name, text }; }
+  /** Which corner the distances start from is explained once, not in every answer. A shape has corners of its own, so there it is always named. */
+  static known(text) { const o = Page.sheet.originName; if (Page.sheet.spec.type !== 'shape' && text.includes(o)) Page.corner = o; }
   static tour(move) {
     const S = Page.sheet.steps, i = Page.step; Page.step = move === 'start' ? 0 : move === 'back' ? Math.max(0, i - 1) : move === 'repeat' ? Math.max(0, i) : Math.min(S.length - 1, i + 1);
-    const s = S[Page.step]; Page.ring(s.at); $('count').textContent = `Step ${Page.step + 1} of ${S.length}`; $('back').disabled = Page.step === 0; $('next').disabled = Page.step === S.length - 1; return { ok: true, step: Page.step + 1, of: S.length, text: s.text };
+    const s = S[Page.step]; Page.ring(s.at); $('count').textContent = `Step ${Page.step + 1} of ${S.length}`; $('back').disabled = Page.step === 0; $('next').disabled = Page.step === S.length - 1; Page.known(s.text); return { ok: true, step: Page.step + 1, of: S.length, text: s.text };
   }
   static checkPrint(version) { return version !== undefined && version !== Page.version ? { ok: false, reason: 'The sheet has changed since then. Read it again first.' } : { ok: true, title: Page.sheet.spec.title || 'no title', dots: Page.sheet.dots.length, minutes: Page.sheet.minutes }; }
   static print(version) { const c = Page.checkPrint(version); if (!c.ok) return c; $('paper').innerHTML = svg(Page.backPage()); setTimeout(() => { window.print(); }, 50); return { ok: true, note: 'The print window opened. Whether it was printed is up to the visitor.' }; }
@@ -37,7 +39,7 @@ export class Page {
   static feel() { Page.quiet(); new Feel(Page.sheet, $('feelBox'), { draw: x => svg(relief(Page.sheet.dots) + x), voice: t => Page.tell(t), hush: Page.quiet }).open(); }
 
   // ---------- voice and sound ----------
-  static tell(text, voice = true) { $('say').textContent = text; if (voice && Page.aloud && 'speechSynthesis' in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 1; speechSynthesis.speak(u); } }
+  static tell(text, voice = true) { $('say').textContent = text; if (voice && Page.aloud && 'speechSynthesis' in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(spoken(text)); u.lang = 'en-US'; u.rate = 1; speechSynthesis.speak(u); } }
   static quiet() { if ('speechSynthesis' in window) speechSynthesis.cancel(); if (Page.playing) { cancelAnimationFrame(Page.playing.id); Page.playing.ctx.close(); Page.playing = null; $('hum').textContent = 'Hear its shape'; } }
   static hum() {
     if (Page.playing) return Page.quiet(); Page.quiet(); const T = Page.sheet.sound(), ctx = new (window.AudioContext || window.webkitAudioContext)(), o = ctx.createOscillator(), g = ctx.createGain(), p = ctx.createStereoPanner(), t0 = ctx.currentTime + .1; let on = false; o.type = 'triangle'; g.gain.value = 0; o.connect(g).connect(p).connect(ctx.destination);

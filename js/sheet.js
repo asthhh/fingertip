@@ -3,6 +3,10 @@
 import { layout, describe, compile, readShape, trace, label, PAGE } from './graph.js';
 import { W, say } from './words-en.js';
 
+/** How a sentence should sound: a minus is a word, and Wed 30 is a Wednesday. The text on the page stays short. */
+const DAY = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
+export const spoken = t => String(t).replace(/(^|[\s(=:,])[-−](?=\d)/g, '$1minus ').replace(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?= \d)/g, d => DAY[d]).replace(/ = /g, ' is ').replace(/ ?°C/g, ' degrees');
+
 const n = v => label(Math.abs(v) < 5e-3 ? 0 : +(+v).toFixed(2)), cm = mm => (Math.round(mm / 5) / 2).toFixed(1).replace('.0', ''), LANGS = ['en', 'ru', 'kk'];
 export const KINDS = ['function', 'line', 'points', 'bars', 'shape'];
 

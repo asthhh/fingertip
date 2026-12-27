@@ -1,0 +1,29 @@
+# The tests on every change. By hand: the hackathon's own conformance check of the live site.
+name: checks
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '**.md']
+  workflow_dispatch:
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: npm test
+      - name: The guide's words lead to the right place
+        run: node eval/touch.mjs 100
+  stage-1:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: cognizant-ai-labs/agentic-web
+          ref: a5efcf59148eebb7f37a97874532f9f6d03637df
+          path: agentic-web
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: node agentic-web/conformance/check_site.mjs https://asthhh.github.io/fingertip/

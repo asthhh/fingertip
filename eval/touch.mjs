@@ -26,3 +26,4 @@ for (const [kind, make] of Object.entries(KINDS)) {
   out.push({ kind, sheets: N - refused, refused, questions: asked, valueRight: right, offMedian: q(off, .5), off95: q(off, .95), offMax: q(off, 1) }); if (wrong.length) console.error(kind, wrong.length, JSON.stringify(wrong.slice(0, 2)));
 }
 console.log(JSON.stringify({ made: 'node eval/touch.mjs', unit: 'mm from the place the words lead to, to the nearest large dot', rows: out }, null, 1));
+if (out.some(r => r.valueRight < r.questions || r.offMax > 6)) process.exitCode = 1; // the README promises every value right and 6 mm at most

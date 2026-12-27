@@ -1,6 +1,6 @@
 // Do the agents do the right thing with a real language model? Run it in the console of the open page:
 //   await (await import('./eval/talk.js')).run()
-// It types ten messages into the chat and judges what happened by the page itself: the corners, the rows, the formula,
+// It types eleven messages into the chat and judges what happened by the page itself: the corners, the rows, the formula,
 // the step of the tour. The answer's words are checked only where the words are the point.
 // run(['triangle'], { model: '...' }) takes some of the talks, or another model on the server's list.
 // Results of past runs are in eval/talk.json.
@@ -23,6 +23,7 @@ export const TALKS = [
   { id: 'where is it', fresh: true, say: 'Where is the lowest point on this sheet?', check: ({ said }) => tells(said, Page.sheet.find('lowest').text) ? '' : `did not say "${Page.sheet.find('lowest').text}"` },
   { id: 'lead my finger', say: 'Lead my finger across the sheet, one step at a time.', check: ({ calls }) => !calls.includes('move_tour') ? 'did not start the tour' : Page.step !== 0 ? `is at step ${Page.step + 1}` : '' },
   { id: 'next step', say: 'Next, please.', check: ({ said }) => Page.step !== 1 ? `is at step ${Page.step + 1}` : tells(said, Page.sheet.steps[1].text) ? '' : 'changed the distances of the step' },
+  { id: 'lost', say: 'I lost my place on the paper.', check: ({ said }) => tells(said, Page.sheet.find('corner').text) ? '' : `did not say "${Page.sheet.find('corner').text}"` },
   { id: 'interest', fresh: true, say: 'Show me how 100 dollars grow at 10 percent a year over 20 years.', check: () => {
     const end = spec().type === 'function' ? compile(spec().fns[0])(20) : values().at(-1); return !near(end, 672.75, .03) && !near(end, 572.75, .03) ? `the last value is ${end}` : spec().type === 'function' && spec().x[1] !== 20 ? `x ends at ${spec().x[1]}` : '';
   } },

@@ -87,10 +87,13 @@ export class Sheet {
     }
     s.push({ text: 'That is the whole sheet. Ask for the highest point, the lowest point, or any place by name.', at: null }); return s;
   }
-  /** Finds a place: "highest", "lowest", "start", "end", "zero", an x value or a name. */
+  /** For a hand that has lost its place. An edge of the paper is always easy to find, so the way back starts there. */
+  back() { const o = this.origin; return { text: this.spec.type === 'shape' ? 'Go to the bottom left corner of the paper. Every distance on this sheet starts there.' : `Go to the bottom left corner of the paper. From there: ${cm(o.x)} centimetres right and ${cm(PAGE.h - o.y)} up. The two dotted lines meet there.`, at: [o.x, o.y] }; }
+  /** Finds a place: "corner" or "lost", "highest", "lowest", "start", "end", "zero", an x value or a name. */
   find(what, x) {
     const q = String(what || '').toLowerCase().trim(), M = this.marks, val = m => this.spec.type === 'shape' ? -m.y : m.Y, nice = (m, w) => ({ ok: true, name: m.name, ...this.#place(m, `${w}. `, true) }), cap = t => t[0].toUpperCase() + t.slice(1);
     const tie = m => { const t = M.filter(o => o !== m && Math.abs(val(o) - val(m)) < 1e-9).map(o => o.name); return t.length ? `, level with ${t.slice(0, 3).join(' and ')}` : ''; };
+    if (/\b(lost|dotted lines)\b/.test(q) || /^(where('s| is) )?((the|first|starting) )*corner\??$/.test(q)) return { ok: true, name: 'the corner', ...this.back() };
     if (/\b(high(est)?|top|max(imum)?|peak|most|biggest|largest)\b/.test(q)) { const m = M.reduce((a, b) => val(b) > val(a) + 1e-9 ? b : a); return nice(m, `The highest place is ${m.name}${tie(m)}`); }
     if (/\b(low(est)?|bottom|min(imum)?|least|smallest|valley)\b/.test(q)) { const m = M.reduce((a, b) => val(b) < val(a) - 1e-9 ? b : a); return nice(m, `The lowest place is ${m.name}${tie(m)}`); }
     if (/zero|cross/.test(q) && x === undefined && this.spec.type === 'function') { const z = M.filter(m => m.kind === 'zero'); return z.length ? { ok: true, name: 'crosses zero', text: `It crosses zero ${z.length === 1 ? 'once' : z.length + ' times'}: ${z.map(m => `x is ${n(m.X)}, ${this.from(m.x, m.y)}`).join('; ')}, from ${this.originName}.`, at: [z[0].x, z[0].y] } : { ok: true, name: 'crosses zero', text: 'It never crosses zero on this sheet.', at: null }; }

@@ -29,7 +29,7 @@ A chart on a screen is silent to a blind reader, and a tactile sheet cannot expl
 
 The model never measures. Every distance and value it speaks comes from `find_on_sheet`, `read_sheet` or `move_tour`.
 
-Without an AI key the page still draws formulas, lists, shapes and weather, gives the tour, and answers "where is…" by voice.
+Visitors need no AI key: the site lends them a small open model, GLM-4.7-Flash, for a few questions a day ([the server's code](https://github.com/asthhh/spadework/tree/main/model)). A key of your own works too. With no model at all the page still draws formulas, lists, shapes and weather, gives the tour, and answers "where is…" by voice.
 
 ## Try it
 

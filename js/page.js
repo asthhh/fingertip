@@ -64,7 +64,7 @@ export class Page {
     if (a) { const r = Page.make(a); if (!r.ok) $('error').textContent = r.reason; else Page.reveal(); return; }
     const w = t.match(/^(?:the |this week'?s? )?(temperature|weather|rain|daylight|day length)\b.*?\b(?:in|for|at)\s+([\p{L} .'-]+?)(?:\s+(?:this|next) week)?[.?!]?$/iu); if (w) return Page.weather(w[2], { rain: 'precipitation_sum', daylight: 'daylight_duration', 'day length': 'daylight_duration' }[w[1].toLowerCase()] || 'temperature_2m_max');
     if (await Page.askAgents(t)) { $('error').textContent = 'The guide is working on it. Its answer appears under "Ask the guide".'; return; }
-    $('error').textContent = 'Without an AI key this box reads a formula, such as x^2 - 4, a list, such as Mon 12, Tue 15, or "temperature in Astana". For anything else, add a key under "Ask the guide".';
+    $('error').textContent = 'Without the guide this box reads a formula, such as x^2 - 4, a list, such as Mon 12, Tue 15, or "temperature in Astana". For anything else, open "Ask the guide" below.';
   }
   static async weather(place, measure) { $('error').textContent = `Asking Open-Meteo about ${place}…`; const d = await dailyWeather({ place, measure }); if (!d.ok) { $('error').textContent = d.reason; return d; } const r = Page.make({ kind: 'line', title: d.measure, rows: d.rows }); $('error').textContent = r.ok ? `${d.place}, ${d.measure} in ${d.unit}. Source: Open-Meteo.` : r.reason; if (r.ok) Page.reveal(); return r; }
   static reveal() { $('caption').focus({ preventScroll: true }); $('stage').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' }); }

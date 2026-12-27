@@ -28,11 +28,11 @@ export class Page {
   // ---------- drawing ----------
   static backPage() { const t = (x, y, s, a = 'start') => `<text x="${x}" y="${y}" font-size="3.1" text-anchor="${a}" font-family="Atkinson,sans-serif">${esc(s)}</text>`, y = PAGE.h - 5.2; return ink(mirror(Page.sheet.dots)) + t(14, 9, 'BACK. Prick this side.') + t(110, 9, Page.sheet.spec.title) + `<path d="M14 ${y - 1.5}v3M14 ${y}h100M114 ${y - 1.5}v3" stroke="#000" stroke-width=".3" fill="none"/>` + t(117, y + 1, 'This line must measure 100 mm') + t(PAGE.w - 14, y + 1, 'small dot: pin, large dot: empty ballpoint pen', 'end'); }
   static render() {
-    const s = Page.sheet; $('front').innerHTML = svg(relief(s.dots) + '<g id="ring" opacity="0"><circle r="8" fill="none" stroke="#000" stroke-width="2.6"/><circle r="8" fill="none" stroke="#ffd400" stroke-width="1.5"/></g>', 'aria-hidden="true"');
+    const s = Page.sheet; $('front').innerHTML = $('mini').innerHTML = svg(relief(s.dots) + '<g class="ring" opacity="0"><circle r="8" fill="none" stroke="#000" stroke-width="2.6"/><circle r="8" fill="none" stroke="#ffd400" stroke-width="1.5"/></g>', 'aria-hidden="true"');
     $('caption').textContent = s.spec.title ? s.spec.title[0].toUpperCase() + s.spec.title.slice(1) : 'Your sheet'; $('facts').textContent = `${s.dots.length} dots, about ${s.minutes} minutes with a pin. ${s.notes.join(' ')}`; $('words').innerHTML = s.words.map(w => `<p>${esc(w)}</p>`).join('');
     $('count').textContent = `${s.steps.length} steps`; $('say').textContent = 'Put the sheet in front of you, then start.'; $('back').disabled = true; $('next').disabled = false; $('next').textContent = 'Start the tour';
   }
-  static ring(at) { const g = $('ring'); if (!g) return; g.setAttribute('opacity', at ? 1 : 0); if (at) g.setAttribute('transform', `translate(${f2(at[0])} ${f2(at[1])})`); }
+  static ring(at) { for (const g of document.querySelectorAll('.ring')) { g.setAttribute('opacity', at ? 1 : 0); if (at) g.setAttribute('transform', `translate(${f2(at[0])} ${f2(at[1])})`); } }
 
   static feel() { Page.quiet(); new Feel(Page.sheet, $('feelBox'), { draw: x => svg(relief(Page.sheet.dots) + x), voice: t => Page.tell(t), hush: Page.quiet }).open(); }
 

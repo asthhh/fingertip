@@ -17,7 +17,7 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "Ask me for a graph, a shape or next week's weather, and I will make the sheet above. Then ask me about it while you read: where something is, or what it means.";
+  static GREETING = "Ask me for a graph, a shape or next week's weather, and I will make the sheet. Then ask me about it while you read: where something is, or what it means.";
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after

@@ -78,7 +78,7 @@
       "make_sheet",
       "find_on_sheet",
       "move_tour",
-      "get_daily_weather",
+      "make_weather_sheet",
       "print_sheet",
       "make_touch_link",
       "read_tour"

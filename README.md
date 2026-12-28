@@ -29,7 +29,9 @@ A chart on a screen is silent to a blind reader, and a tactile sheet cannot expl
 | `js/feel.js` | The dark sheet: dots that click and buzz, and a guide that leads from place to place |
 | `touch.js` | One line for any website: each table of numbers gets a "feel this table" link, in English, Russian or Kazakh, that follows the table when the page changes. Used live by [Fair Turn](https://asthhh.github.io/fairturn/) and [Zhylu](https://asthhh.github.io/zhylu/) |
 
-The model never measures. Every distance and value it speaks comes from `find_on_sheet`, `read_sheet` or `move_tour`.
+The model never measures. Every distance and value it speaks comes from `find_on_sheet`, `read_sheet` or `move_tour`. It never copies numbers either: for weather, the site itself takes the forecast from Open-Meteo to the paper (`make_weather_sheet`).
+
+The braille follows the language the visitor writes in, checked by code (`js/tongue.js`). In an early test the model heard "Almaty", chose Kazakh for a question in English, and made up the names of the days.
 
 Visitors need no AI key: the site lends them a small open model, GLM-4.7-Flash, for a few questions a day ([the server's code](https://github.com/asthhh/spadework/tree/main/model)). A key of your own works too. With no model at all the page still draws formulas, lists, shapes and weather, gives the tour, and answers "where is…" by voice.
 

@@ -68,7 +68,11 @@ export class Page {
     if (await Page.askAgents(t)) { $('error').textContent = 'The guide is working on it. Its answer appears under "Ask the guide".'; return; }
     $('error').textContent = 'Without the guide this box reads a formula, such as x^2 - 4, a list, such as Mon 12, Tue 15, or "temperature in Astana". For anything else, open "Ask the guide" below.';
   }
-  static async weather(place, measure) { $('error').textContent = `Asking Open-Meteo about ${place}…`; const d = await dailyWeather({ place, measure }); if (!d.ok) { $('error').textContent = d.reason; return d; } const r = Page.make({ kind: 'line', title: d.measure, rows: d.rows }); $('error').textContent = r.ok ? `${d.place}, ${d.measure} in ${d.unit}. Source: Open-Meteo.` : r.reason; if (r.ok) Page.reveal(); return r; }
+  /** A city's forecast as a sheet. The numbers go from Open-Meteo to the paper; no model reads or retypes them. */
+  static async forecast({ place, measure, days, kind = 'line', braille = 'en' }) { const d = await dailyWeather({ place, measure, days, lang: braille }); if (!d.ok) return d; const r = Page.make({ kind, title: d.title, braille, rows: d.rows }), { rows, title, ...about } = d; return r.ok ? { ...r, ...about } : r; }
+  static async weather(place, measure) { $('error').textContent = `Asking Open-Meteo about ${place}…`; const r = await Page.forecast({ place, measure }); $('error').textContent = r.ok ? `${r.place}, ${r.measure} in ${r.unit}. Source: Open-Meteo.` : r.reason; if (r.ok) Page.reveal(); return r; }
+  /** What the visitor has written in this chat. */
+  static said() { return [...document.querySelectorAll('#ns-msgs .ns-msg.user')].map(m => m.textContent); }
   static reveal() { $('caption').focus({ preventScroll: true }); $('stage').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' }); }
 
   static start() {

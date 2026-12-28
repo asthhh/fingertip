@@ -20,7 +20,7 @@ jobs:
       - run: xvfb-run -a -s "-screen 0 1920x1080x24" node film/film.mjs $(cat film/takes.txt) | tee takes.log
         env:
           RUNS: 3
-          CHECKS: 1
+          CHECKS: 3
       - if: always()
         run: |
           mkdir -p takes; cp takes.log takes/ || true; ls -la takes

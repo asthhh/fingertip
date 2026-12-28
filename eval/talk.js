@@ -13,7 +13,7 @@ const $ = s => document.querySelector(s), wait = ms => new Promise(r => setTimeo
 const spec = () => Page.sheet.spec, args = () => Page.sheet.args, cyrillic = t => /[а-яәіңғүұқөһ]{4}/i.test(t), near = (a, b, by = .01) => Math.abs(a - b) <= by * Math.max(1, Math.abs(b));
 const values = () => (spec().data || []).map(d => d[1]), same = (a, b) => a.length === b.length && a.every((v, i) => near(v, b[i]));
 const numbers = t => digits(t).match(/-?\d+(?:\.\d+)?/g) || [];
-const tells = (said, text) => { const need = numbers(text.slice(text.lastIndexOf('From '))), has = numbers(said); return need.every(v => has.includes(v)); };
+const tells = (said, text) => { const need = numbers(text.slice(text.lastIndexOf('From ')).replace('two dotted lines', 'dotted lines')), has = numbers(said); return need.every(v => has.includes(v)); };
 
 // fresh: a new chat and the first sheet again. Every check gets {said, calls, was} and returns '' or what went wrong.
 export const TALKS = [

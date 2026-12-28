@@ -7,10 +7,13 @@ const WORDS = {
   kk: { days: ['жс', 'дс', 'сс', 'ср', 'бс', 'жм', 'сб'], temperature_2m_max: 'күндіз', temperature_2m_min: 'түнде', precipitation_sum: 'жауын', daylight_duration: 'күн ұзақтығы' },
 };
 const get = async u => { const r = await fetch(u, { signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error(r.status); return r.json(); }, cyrillic = t => /[а-яёәіңғүұқөһ]/i.test(t);
-/** The largest place of that name. Their search needs to know the language of the word it gets. */
+/** Kazakh letters as Russian maps write them, and four cities whose two names are different words. */
+const FOLD = { ә: 'а', ғ: 'г', қ: 'к', ң: 'н', ө: 'о', ұ: 'у', ү: 'у', һ: 'х', і: 'и', ё: 'е' }, fold = t => t.toLowerCase().replace(/[әғқңөұүһіё]/g, c => FOLD[c]), ALSO = { өскемен: 'Усть-Каменогорск', түркістан: 'Туркестан', екібастұз: 'Экибастуз', уральск: 'Орал' };
+/** The place that carries exactly this name, or else the largest one. Their search needs to know the language of the word it gets. */
 async function find(place, lang) {
-  const own = cyrillic(place), search = async l => ((await get(`https://geocoding-api.open-meteo.com/v1/search?count=8&language=${l}&name=${encodeURIComponent(place)}`)).results || []).sort((a, b) => (b.population || 0) - (a.population || 0))[0];
-  const g = await search(own || lang !== 'en' ? 'ru' : 'en') || await search(own ? 'kk' : 'en'); if (!g) return null;
+  const own = cyrillic(place), names = own ? [...new Set([place.toLowerCase(), fold(place), ALSO[place.toLowerCase()]])].filter(Boolean) : [place], meant = new Set(names.map(fold));
+  const all = await Promise.all(names.flatMap(n => (own ? ['ru', 'kk'] : [lang === 'en' ? 'en' : 'ru']).map(async l => (await get(`https://geocoding-api.open-meteo.com/v1/search?count=8&language=${l}&name=${encodeURIComponent(n)}`)).results || [])));
+  const g = all.flat().sort((a, b) => meant.has(fold(b.name)) - meant.has(fold(a.name)) || (b.population || 0) - (a.population || 0))[0]; if (!g) return null;
   return { ...g, title: own && lang !== 'en' ? place[0].toUpperCase() + place.slice(1) : cyrillic(g.name) === (lang !== 'en') ? g.name : '' };
 }
 export async function dailyWeather({ place, measure = 'temperature_2m_max', days = 7, lang = 'en' }) {

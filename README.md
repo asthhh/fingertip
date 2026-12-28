@@ -20,6 +20,8 @@ A chart on a screen is silent to a blind reader, and a tactile sheet cannot expl
 
 ## How it works
 
+![A chat beside a sheet of raised dots. The visitor asks: What will next week in Almaty feel like? The guide answers in words, with minus ten point six degrees on Thursday as the lowest](docs/8-agents.png)
+
 | Part | What it does |
 |---|---|
 | `touch_guide` | Front agent. Talks in short spoken sentences, guides the tour, explains the graph |

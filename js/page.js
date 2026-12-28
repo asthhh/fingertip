@@ -71,8 +71,9 @@ export class Page {
   /** A city's forecast as a sheet. The numbers go from Open-Meteo to the paper; no model reads or retypes them. */
   static async forecast({ place, measure, days, kind = 'line', braille = 'en' }) { const d = await dailyWeather({ place, measure, days, lang: braille }); if (!d.ok) return d; const r = Page.make({ kind, title: d.title, braille, rows: d.rows }), { rows, title, ...about } = d; return r.ok ? { ...r, ...about } : r; }
   static async weather(place, measure) { $('error').textContent = `Asking Open-Meteo about ${place}…`; const r = await Page.forecast({ place, measure }); $('error').textContent = r.ok ? `${r.place}, ${r.measure} in ${r.unit}. Source: Open-Meteo.` : r.reason; if (r.ok) Page.reveal(); return r; }
-  /** What the visitor has written in this chat. */
+  /** What the visitor has written in this chat, and the last of these messages itself. */
   static said() { return [...document.querySelectorAll('#ns-msgs .ns-msg.user')].map(m => m.textContent); }
+  static lastMessage() { return [...document.querySelectorAll('#ns-msgs .ns-msg.user')].at(-1); }
   static reveal() { $('caption').focus({ preventScroll: true }); $('stage').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' }); }
 
   static start() {

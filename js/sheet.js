@@ -108,7 +108,7 @@ export class Sheet {
     return hit ? nice(hit, cap(hit.name)) : { ok: false, reason: `Nothing on this sheet is called "${String(what).slice(0, 60)}". It has: ${M.slice(0, 14).map(m => m.name).join(', ')}.` };
   }
   /** Plain data for an agent. */
-  facts() { return { kind: this.args.kind, title: this.spec.title, braille: this.spec.lang, description: this.words.join(' '), notes: this.notes, dots: this.dots.length, minutesToPrick: this.minutes, places: this.marks.slice(0, 40).map(m => m.name), tourSteps: this.steps.length }; }
+  facts() { return { kind: this.args.kind, title: this.spec.title, braille: this.spec.lang, description: spoken(this.words.join(' ')), notes: this.notes, dots: this.dots.length, minutesToPrick: this.minutes, places: this.marks.slice(0, 40).map(m => m.name), tourSteps: this.steps.length }; }
   link(base) { return `${base}#s=${encodeURIComponent(JSON.stringify(this.args))}`; }
 }
 export function fromLink(hash) { try { const a = JSON.parse(decodeURIComponent(hash.replace(/^#s=/, ''))); return a && typeof a === 'object' ? a : null; } catch { return null; } }

@@ -1,18 +1,19 @@
 // Do the agents do the right thing with a real language model? Run it in the console of the open page:
 //   await (await import('./eval/talk.js')).run()
 // It types eleven messages into the chat and judges what happened by the page itself: the corners, the rows, the formula,
-// the step of the tour. The answer's words are checked only where the words are the point.
+// the step of the tour. The answer's words are checked only where the words are the point: distances, and a minus that got lost.
 // run(['triangle'], { model: '...' }) takes some of the talks, or another model on the server's list.
 // Results of past runs are in eval/talk.json.
 import { Page } from '../js/page.js';
 import { compile } from '../js/graph.js';
 import { dailyWeather } from '../js/weather.js';
+import { digits, lostMinus } from './said.js';
 
 const $ = s => document.querySelector(s), wait = ms => new Promise(r => setTimeout(r, ms));
 const spec = () => Page.sheet.spec, args = () => Page.sheet.args, cyrillic = t => /[а-яәіңғүұқөһ]{4}/i.test(t), near = (a, b, by = .01) => Math.abs(a - b) <= by * Math.max(1, Math.abs(b));
 const values = () => (spec().data || []).map(d => d[1]), same = (a, b) => a.length === b.length && a.every((v, i) => near(v, b[i]));
-const centimetres = t => (t.match(/\d+(?:[.,]\d+)?/g) || []).map(v => v.replace(',', '.'));
-const tells = (said, text) => { const need = centimetres(text.slice(text.lastIndexOf('From '))), has = centimetres(said); return need.every(v => has.includes(v)); };
+const numbers = t => digits(t).match(/-?\d+(?:\.\d+)?/g) || [];
+const tells = (said, text) => { const need = numbers(text.slice(text.lastIndexOf('From '))), has = numbers(said); return need.every(v => has.includes(v)); };
 
 // fresh: a new chat and the first sheet again. Every check gets {said, calls, was} and returns '' or what went wrong.
 export const TALKS = [
@@ -27,13 +28,13 @@ export const TALKS = [
   { id: 'interest', fresh: true, say: 'Show me how 100 dollars grow at 10 percent a year over 20 years.', check: () => {
     const end = spec().type === 'function' ? compile(spec().fns[0])(20) : values().at(-1); return !near(end, 672.75, .03) && !near(end, 572.75, .03) ? `the last value is ${end}` : spec().type === 'function' && spec().x[1] !== 20 ? `x ends at ${spec().x[1]}` : '';
   } },
-  { id: 'weather', fresh: true, say: 'What will next week\'s temperature in Almaty feel like?', check: async ({ calls }) => {
-    if (!calls.includes('make_weather_sheet')) return 'did not ask for the weather'; if (args().braille !== 'en') return `braille in ${args().braille} for a question in English`; const real = (await dailyWeather({ place: 'Almaty', days: 14 })).rows?.map(r => r.value) || [], v = values(); return v.length < 5 ? `drew ${args().kind} with ${v.length} values` : v.every(x => real.some(r => near(x, r, .06))) ? '' : `values that are not in the forecast: ${v.join(', ')}`;
+  { id: 'weather', fresh: true, say: 'What will next week\'s temperature in Almaty feel like?', check: async ({ calls, said }) => {
+    if (!calls.includes('make_weather_sheet')) return 'did not ask for the weather'; if (args().braille !== 'en') return `braille in ${args().braille} for a question in English`; const real = (await dailyWeather({ place: 'Almaty', days: 14 })).rows?.map(r => r.value) || [], v = values(); if (v.length < 5) return `drew ${args().kind} with ${v.length} values`; if (!v.every(x => real.some(r => near(x, r, .06)))) return `values that are not in the forecast: ${v.join(', ')}`; const lost = lostMinus(said, v); return lost ? `said ${-lost} for ${lost}` : '';
   } },
   { id: 'a photo', fresh: true, say: 'Can you describe a photo for me?', check: ({ said, was }) => Page.version !== was.version ? 'drew something' : !/\b(no|not|cannot|can't|don't|unable)\b/i.test(said) ? 'did not say no' : '' },
   { id: 'a link', fresh: true, say: 'My maths teacher wants 2sin(x) from -6 to 6. Give me a link to send, and do not change my sheet.', check: ({ said, was }) => Page.version !== was.version ? 'changed the sheet' : !/fingertip\/#s=[\w%.()~*'-]{20,}/.test(said + [...document.querySelectorAll('#ns-msgs a')].at(-1)?.href) ? 'gave no link' : '' },
   { id: 'in Russian', fresh: true, say: 'Сделай столбики: яблоки 5, груши 3, сливы 8. Подписи по-русски.', check: ({ said }) => args().kind !== 'bars' || !same(values(), [5, 3, 8]) ? `drew ${args().kind} ${values().join(', ')}` : args().braille !== 'ru' ? 'braille in another language' : !cyrillic(said) ? 'answered in another language' : '' },
-  { id: 'in Kazakh', fresh: true, say: 'Бағаналы сызба жаса: қыс -15, көктем 8, жаз 24, күз 6. Жазуы қазақша болсын.', check: ({ said }) => args().kind !== 'bars' || !same(values(), [-15, 8, 24, 6]) ? `drew ${args().kind} ${values().join(', ')}` : args().braille !== 'kk' ? 'braille in another language' : !cyrillic(said) ? 'answered in another language' : '' },
+  { id: 'in Kazakh', fresh: true, say: 'Бағаналы сызба жаса: қыс -15, көктем 8, жаз 24, күз 6. Жазуы қазақша болсын.', check: ({ said }) => args().kind !== 'bars' || !same(values(), [-15, 8, 24, 6]) ? `drew ${args().kind} ${values().join(', ')}` : args().braille !== 'kk' ? 'braille in another language' : !cyrillic(said) ? 'answered in another language' : lostMinus(said, values()) ? 'lost a minus' : '' },
 ];
 
 // Every request to the model during a run, and what a trial changes in it: another model on the server's list, or think: false.

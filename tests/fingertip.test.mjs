@@ -25,7 +25,7 @@ test('in the dark, a finger that only follows the words finds every place', () =
 test('one dot answers once while the finger rests on it, and none is skipped in a fast stroke', () => { const s = [{ x: 10, y: 10, t: 'big' }, { x: 40, y: 10, t: 'big' }], h = new Set(); assert.deepEqual(met(s, [0, 10], [60, 10], h), [0, 1]); assert.deepEqual(met(s, [40, 10], [40.5, 10], h), [1]); assert.deepEqual(met(s, [40.5, 10], [41, 10], h), []); });
 test('the dark guide has the same words in three languages', () => { for (const l of ['ru', 'kk']) assert.deepEqual(Object.keys(TALK[l]), Object.keys(TALK.en)); assert.equal(way([100, 100], [160, 80]), 'Right 6, up 2 centimetres'); assert.equal(TALK.en.place(P.marks.find(m => m.kind === 'low')), 'the bottom of a valley'); assert.equal(TALK.en.place(B.marks[0]), 'the point for Mon'); });
 test('what is read aloud: a minus is said, and a day is a whole word', () => { assert.equal(spoken('The lowest place is Sat 2. Value -3.9.'), 'The lowest place is Saturday 2. Value minus 3.9.'); assert.equal(spoken('from -5 to 5, x = -2 (-1)'), 'from minus 5 to 5, x is minus 2 (minus 1)'); assert.equal(spoken('Sun: 7; 3-4-5'), 'Sun: 7; 3-4-5'); });
-import { dailyWeather } from '../js/weather.js'; import { tongue } from '../js/tongue.js';
+import { dailyWeather } from '../js/weather.js'; import { tongue } from '../js/tongue.js'; import { once } from '../js/turn.js'; import { digits, lostMinus } from '../eval/said.js';
 test('weather goes from Open-Meteo to a sheet in the right language, and the largest place of a name is meant', async () => {
   const plain = globalThis.fetch, asked = []; globalThis.fetch = async u => { asked.push(u); const q = new URL(u).searchParams, ru = q.get('language') === 'ru'; return { ok: true, json: async () => u.includes('geocoding') ? { results: [{ name: ru ? 'Алматы Тау' : 'Almaty Hill', country: 'X', latitude: 1, longitude: 1, population: 10 }, { name: ru ? 'Алматы' : 'Almaty', country: 'Kazakhstan', latitude: 43, longitude: 77, population: 2e6 }] } : { daily: { time: ['2026-12-28', '2026-12-29', '2027-01-03'], temperature_2m_max: [-6.64, -5.7, -1.4] } } }; };
   try {
@@ -36,4 +36,13 @@ test('weather goes from Open-Meteo to a sheet in the right language, and the lar
 });
 test('the braille language follows the visitor, unless they name one', () => {
   assert.equal(tongue(['What will next week in Almaty feel like?'], 'kk'), 'en'); assert.equal(tongue(['Нарисуй x^2'], 'en'), 'ru'); assert.equal(tongue(['Алматы ауа райы'], 'kk'), 'kk'); assert.equal(tongue(['Қысқы ауа райын сыз'], 'ru'), 'kk'); assert.equal(tongue(['Draw x^2 with Kazakh braille', 'And x^3'], 'kk'), 'kk'); assert.equal(tongue([], 'ru'), 'ru');
+});
+test('one step and one sheet for each message, and a failed call may be tried again', async () => {
+  let message = { id: 1 }, n = 0, fine = false; const act = once('test', () => message, async () => ({ ok: fine, n: ++n }), () => ({ ok: false, reason: 'once' }));
+  assert.equal((await act()).n, 1); fine = true; assert.equal((await act()).n, 2); assert.equal((await act()).reason, 'once'); message = { id: 2 }; assert.equal((await act()).n, 3); message = undefined; assert.equal((await act()).n, 4); assert.equal((await act()).n, 5);
+});
+test('the guide is told every minus in words', () => { const d = makeSheet({ kind: 'line', title: 'high', rows: [{ label: 'Mon 28', value: -6.6 }, { label: 'Tue 29', value: 1.5 }] }).sheet.facts().description; assert.match(d, /Monday 28, value minus 6\.6\./); assert.doesNotMatch(d, /-\d/); });
+test('the talks: numbers in words are read as numbers, and a lost minus is noticed', () => {
+  assert.equal(digits('Eleven point five centimetres right and half a centimetre up, then twenty-two and a half.'), '11.5 centimetres right and 0.5 centimetre up, then 22.5.'); assert.equal(digits('minus ten point two, −3, 8 degrees below zero, минус 15'), '-10.2, -3, -8, -15');
+  const v = [-6.6, -10.2, -1.4, -3]; assert.equal(lostMinus('Warmest on Sunday the third at one point four degrees Celsius.', v), -1.4); assert.equal(lostMinus('Sunday 3 January: minus one point four. Thursday: 10.2 degrees below zero.', v), undefined); assert.equal(lostMinus('from -6.6 to 5', [-6.6, 5, -5]), undefined);
 });
